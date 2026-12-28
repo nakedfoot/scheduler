@@ -1,0 +1,13 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Timeline Scheduler",
+        "description": "Adds a \"Plannings\" panel to schedule your switches, climates and fans on a weekly grid."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Only a single instance of Timeline Scheduler is allowed."
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Timeline Scheduler",
+        "description": "Ajoute le panneau « Plannings » pour programmer vos interrupteurs, climatiseurs et ventilateurs sur une grille hebdomadaire."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Une seule instance de Timeline Scheduler est autorisée."
+    }
+  }
+}
