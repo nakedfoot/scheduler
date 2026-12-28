@@ -79,6 +79,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     domain_data = await _register_once(hass)
 
     integration = await async_get_integration(hass, DOMAIN)
+    # Évite une erreur si un panneau résiduel existe encore (rechargement partiel).
+    frontend.async_remove_panel(hass, PANEL_URL, warn_if_unknown=False)
     await panel_custom.async_register_panel(
         hass,
         webcomponent_name="timeline-scheduler-panel",
@@ -87,7 +89,6 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         sidebar_icon="mdi:calendar-clock",
         module_url=f"{STATIC_URL}/timeline-panel.js?v={integration.version}",
         require_admin=False,
-        update=True,
     )
 
     async def _on_tick(now: datetime) -> None:
