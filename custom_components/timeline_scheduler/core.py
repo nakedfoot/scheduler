@@ -17,6 +17,11 @@ _LOGGER = logging.getLogger(__name__)
 
 SIGNAL_SCHEDULES_UPDATED = f"{DOMAIN}_schedules_updated"
 CLIMATE_HVAC_FALLBACK = ("heat", "auto", "heat_cool", "cool", "dry")
+# Noms alternatifs de preset_mode selon les intégrations climate.
+CLIMATE_PRESET_ALIASES = {
+    "eco": ("eco", "economy", "away", "sleep"),
+    "comfort": ("comfort", "home", "none", "boost"),
+}
 
 
 def current_slot(now: datetime | None = None) -> tuple[str, int]:
@@ -104,6 +109,20 @@ async def _apply_entity(
                     await asyncio.sleep(0.5)
             preset_mode = preset.get("preset_mode")
             if preset_mode:
+                state = hass.states.get(entity_id)
+                available = (state.attributes.get("preset_modes") or []) if state else []
+                if available and preset_mode not in available:
+                    aliases = CLIMATE_PRESET_ALIASES.get(preset_key, (preset_mode,))
+                    resolved = next((m for m in aliases if m in available), None)
+                    if resolved is None:
+                        _LOGGER.warning(
+                            "%s ne supporte pas le preset '%s' (modes disponibles : %s)",
+                            entity_id,
+                            preset_mode,
+                            ", ".join(available),
+                        )
+                        return
+                    preset_mode = resolved
                 await call(
                     "climate",
                     "set_preset_mode",
